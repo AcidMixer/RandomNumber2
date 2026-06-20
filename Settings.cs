@@ -1,19 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.IO;
 
 namespace RandomNumberC_
 {
     internal class Settings
     {
-        // Статичные свойства: к ним будет легкий доступ из любого другого файла
-        // По умолчанию язык польский, а ставки включены
         public static string Language { get; private set; } = "PL";
         public static bool IsBettingEnabled { get; private set; } = true;
 
-        // Главный метод, который отрисовывает экран настроек
         public void ShowSettings()
         {
             bool isRunning = true;
@@ -22,15 +16,12 @@ namespace RandomNumberC_
             {
                 Console.Clear();
                 Console.WriteLine("*************************************************");
-                // Тернарный оператор (? :) dla выбора текста в зависимости от языка
                 Console.WriteLine(Language == "PL" ? "                  USTAWIENIA                   " : "                   SETTINGS                    ");
                 Console.WriteLine("*************************************************");
 
-                // Подготавливаем текст статуса ставок
                 string betStatusPL = IsBettingEnabled ? "Włączony" : "Wyłączony";
                 string betStatusEN = IsBettingEnabled ? "Enabled" : "Disabled";
 
-                // Отрисовка меню
                 if (Language == "PL")
                 {
                     Console.WriteLine($"1. Język gry: {Language}");
@@ -73,14 +64,12 @@ namespace RandomNumberC_
             }
         }
 
-        // Приватный метод для очистки рекордов
         private void ClearHallOfFame()
         {
             Console.Write(Language == "PL" ? "Czy na pewno chcesz usunąć wszystkie rekordy? (T/N): " : "Are you sure you want to clear all records? (Y/N): ");
 
             string confirm = Console.ReadLine()?.Trim().ToUpper();
 
-            // Проверяем и английскую Y, и польскую T (Tak)
             if (confirm == "Y" || confirm == "T")
             {
                 string fileName = "scores.txt";

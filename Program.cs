@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
 
 namespace RandomNumberC_
 {
@@ -10,8 +6,11 @@ namespace RandomNumberC_
     {
         static void Main(string[] args)
         {
-            Settings settingsObject = new Settings();
-            settingsObject.ShowSettings();
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+
+            MainMenu menu = new MainMenu();
+            menu.Show();
         }
     }
 }
