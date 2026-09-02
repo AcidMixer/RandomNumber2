@@ -4,40 +4,41 @@ namespace RandomNumberC_
 {
     internal class MainMenu
     {
-        private Settings settingsMenu = new Settings();
         private HallOfFame hallOfFame = new HallOfFame();
+        private Settings settingsMenu;
+
+        public MainMenu()
+        {
+            settingsMenu = new Settings(hallOfFame);
+        }
 
         public void Show()
         {
             bool isRunning = true;
-
             while (isRunning)
             {
+                var loc = Settings.Localizer;
                 Console.Clear();
                 Console.WriteLine("*************************************************");
-                Console.WriteLine(Settings.Language == "PL" ? "            GRA: ZGADNIJ LICZBĘ               " : "           GAME: GUESS THE NUMBER             ");
+                Console.WriteLine(loc.GameTitle);
                 Console.WriteLine("*************************************************");
-
-                Console.WriteLine(Settings.Language == "PL" ? " 1. Nowa gra" : " 1. New Game");
-                Console.WriteLine(Settings.Language == "PL" ? " 2. Ustawienia" : " 2. Settings");
+                Console.WriteLine(loc.NewGame);
+                Console.WriteLine(loc.Settings);
 
                 bool hasRecords = hallOfFame.HasAnyRecords();
-
                 if (hasRecords)
                 {
-                    Console.WriteLine(" 3. Hall of Fame");
-                    Console.WriteLine(Settings.Language == "PL" ? " 4. Wyjście" : " 4. Exit");
+                    Console.WriteLine(loc.HallOfFame);
+                    Console.WriteLine(loc.ExitWithRecords);
                 }
                 else
                 {
-                    Console.WriteLine(Settings.Language == "PL" ? " 3. Wyjście" : " 3. Exit");
+                    Console.WriteLine(loc.Exit);
                 }
-
                 Console.WriteLine("*************************************************");
-                Console.Write(Settings.Language == "PL" ? " Wybierz opcję: " : " Select an option: ");
+                Console.Write(loc.SelectOption);
 
                 string choice = Console.ReadLine();
-
                 if (choice == "1")
                 {
                     Game game = new Game(hallOfFame);
@@ -57,7 +58,7 @@ namespace RandomNumberC_
                 }
                 else
                 {
-                    Console.WriteLine(Settings.Language == "PL" ? " Nieprawidłowy wybór! Naciśnij Enter." : " Invalid choice! Press Enter.");
+                    Console.WriteLine(loc.InvalidChoice);
                     Console.ReadLine();
                 }
             }

@@ -9,6 +9,7 @@ namespace RandomNumberC_
     {
         private string fileName = "scores.txt";
         private List<PlayerRecord> allRecords = new List<PlayerRecord>();
+        private PlayerRecord _lastAddedRecord = null;
 
         public HallOfFame()
         {
@@ -31,7 +32,8 @@ namespace RandomNumberC_
                 string[] lines = File.ReadAllLines(fileName);
                 foreach (string line in lines)
                 {
-                    string[] parts = line.Split(' ');
+                    string[] parts = line.Split('|');
+
                     if (parts.Length == 5)
                     {
                         string name = parts[0];
@@ -40,7 +42,18 @@ namespace RandomNumberC_
                         string diff = parts[3];
                         bool isNgPlus = bool.Parse(parts[4]);
 
-                        allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus));
+                        allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, false));
+                    }
+                    else if (parts.Length == 6)
+                    {
+                        string name = parts[0];
+                        int attempts = int.Parse(parts[1]);
+                        int time = int.Parse(parts[2]);
+                        string diff = parts[3];
+                        bool isNgPlus = bool.Parse(parts[4]);
+                        bool isBetting = bool.Parse(parts[5]);
+
+                        allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, isBetting));
                     }
                 }
             }
@@ -55,7 +68,7 @@ namespace RandomNumberC_
                 List<string> lines = new List<string>();
                 foreach (var record in allRecords)
                 {
-                    lines.Add($"{record.Name} {record.Attempts} {record.TimeInSeconds} {record.Difficulty} {record.IsNewGamePlus}");
+                    lines.Add($"{record.Name}|{record.Attempts}|{record.TimeInSeconds}|{record.Difficulty}|{record.IsNewGamePlus}|{record.IsBetting}");
                 }
                 File.WriteAllLines(fileName, lines);
             }
@@ -63,39 +76,56 @@ namespace RandomNumberC_
             { }
         }
 
-        public void AddRecord(string name, int attempts, int timeInSeconds, string difficulty, bool isNewGamePlus)
+        public void ClearRecords()
         {
-            allRecords.Add(new PlayerRecord(name, attempts, timeInSeconds, difficulty, isNewGamePlus));
+            allRecords.Clear();
+            _lastAddedRecord = null;
+
+            if (File.Exists(fileName))
+                File.Delete(fileName);
+        }
+
+        public void AddRecord(string name, int attempts, int timeInSeconds, string difficulty, bool isNewGamePlus, bool isBetting = false)
+        {
+            var record = new PlayerRecord(name, attempts, timeInSeconds, difficulty, isNewGamePlus, isBetting);
+            allRecords.Add(record);
+            _lastAddedRecord = record;
             SaveScores();
+        }
+
+        public void ClearAllRecords()
+        {
+            allRecords.Clear();
+            if (File.Exists(fileName))
+            {
+                File.Delete(fileName);
+            }
+        }
+
+        private bool IsSameRecord(PlayerRecord a, PlayerRecord b)
+        {
+            if (a == null || b == null) return false;
+
+            return a.Name == b.Name
+                && a.Attempts == b.Attempts
+                && a.TimeInSeconds == b.TimeInSeconds
+                && a.Difficulty == b.Difficulty
+                && a.IsNewGamePlus == b.IsNewGamePlus
+                && a.IsBetting == b.IsBetting;
         }
 
         public void ShowHallOfFame()
         {
             string currentDiff = "Easy";
             bool isRunning = true;
-
             while (isRunning)
             {
+                var loc = Settings.Localizer;
                 Console.Clear();
                 Console.WriteLine("*************************************************");
-                Console.WriteLine("                 HALL OF FAME                  ");
+                Console.WriteLine(loc.HallOfFameTitle);
                 Console.WriteLine("*************************************************");
-
-                string diffTitle = currentDiff;
-                if (Settings.Language == "PL")
-                {
-                    if (currentDiff == "Easy") diffTitle = "Łatwy (1-50)";
-                    if (currentDiff == "Medium") diffTitle = "Średni (1-100)";
-                    if (currentDiff == "Hard") diffTitle = "Trudny (1-250)";
-                }
-                else
-                {
-                    if (currentDiff == "Easy") diffTitle = "Easy (1-50)";
-                    if (currentDiff == "Medium") diffTitle = "Medium (1-100)";
-                    if (currentDiff == "Hard") diffTitle = "Hard (1-250)";
-                }
-
-                Console.WriteLine(Settings.Language == "PL" ? $" Poziom: {diffTitle}" : $" Difficulty: {diffTitle}");
+                Console.WriteLine(loc.DifficultyLabel(currentDiff));
                 Console.WriteLine("*************************************************");
 
                 var filteredTop5 = allRecords
@@ -107,42 +137,31 @@ namespace RandomNumberC_
 
                 if (filteredTop5.Count == 0)
                 {
-                    Console.WriteLine(Settings.Language == "PL" ? "  Brak rekordów dla tego poziomu!" : "  No records for this difficulty!");
+                    Console.WriteLine(loc.NoRecords);
                 }
                 else
                 {
-                    if (Settings.Language == "PL")
-                        Console.WriteLine(string.Format(" {0,-4} {1,-15} {2,-10} {3,-10}", "#", "Gracz", "Próby", "Czas (s)"));
-                    else
-                        Console.WriteLine(string.Format(" {0,-4} {1,-15} {2,-10} {3,-10}", "#", "Player", "Attempts", "Time (s)"));
+                    Console.WriteLine(string.Format(" {0,-4} {1,-22} {2,-10} {3,-10}",
+                        loc.RankHeader, loc.PlayerHeader, loc.AttemptsHeader, loc.TimeHeader));
 
                     for (int i = 0; i < filteredTop5.Count; i++)
                     {
                         var record = filteredTop5[i];
+                        string prefix = "";
+                        if (record.IsNewGamePlus) prefix += loc.NgPlusTag;
+                        if (record.IsBetting) prefix += loc.BetTag;
+                        string displayName = prefix + record.Name;
 
-                        string displayName = record.IsNewGamePlus ? $"[NG+] {record.Name}" : record.Name;
-
-                        Console.WriteLine(string.Format(" {0,-4} {1,-15} {2,-10} {3,-10}",
+                        Console.WriteLine(string.Format(" {0,-4} {1,-22} {2,-10} {3,-10}",
                             i + 1, displayName, record.Attempts, record.TimeInSeconds));
                     }
                 }
-
                 Console.WriteLine("*************************************************");
-                if (Settings.Language == "PL")
-                {
-                    Console.WriteLine(" 1. Poziom Łatwy | 2. Poziom Średni | 3. Poziom Trudny");
-                    Console.WriteLine(" 4. Powrót do menu głównego");
-                    Console.Write(" Wybierz opcję: ");
-                }
-                else
-                {
-                    Console.WriteLine(" 1. Show Easy | 2. Show Medium | 3. Show Hard");
-                    Console.WriteLine(" 4. Return to Main Menu");
-                    Console.Write(" Select an option: ");
-                }
+                Console.WriteLine(loc.ShowEasy);
+                Console.WriteLine(loc.ReturnToMenu);
+                Console.Write(loc.SelectOption);
 
                 string choice = Console.ReadLine();
-
                 if (choice == "1") currentDiff = "Easy";
                 else if (choice == "2") currentDiff = "Medium";
                 else if (choice == "3") currentDiff = "Hard";

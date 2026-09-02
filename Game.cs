@@ -16,41 +16,38 @@ namespace RandomNumberC_
         public void Start()
         {
             Console.Clear();
-            bool isPL = Settings.Language == "PL";
-
+            var loc = Settings.Localizer;
             Console.WriteLine("*************************************************");
-            Console.WriteLine(isPL ? " Wybierz tryb gry:" : " Select game mode:");
-            Console.WriteLine(isPL ? " 1. Standardowa (Zgadnij liczbę 1)" : " 1. Standard (Guess the Number 1)");
-            Console.WriteLine(isPL ? " 2. Nowa gra plus (Liczba zmienia się co kilka tur)" : " 2. New Game Plus (Number rerolls every few turns)");
+            Console.WriteLine(loc.SelectGameMode);
+            Console.WriteLine(loc.StandardMode);
+            Console.WriteLine(loc.NewGamePlusMode);
 
-            int gameMode = 0;
-            while (gameMode != 1 && gameMode != 2)
+            int gameModeChoice = 0;
+            while (gameModeChoice != 1 && gameModeChoice != 2)
             {
-                Console.Write(isPL ? " Twój wybór: " : " Your choice: ");
-                gameMode = GetValidNumber();
-                if (gameMode != 1 && gameMode != 2)
+                Console.Write(loc.YourChoice);
+                gameModeChoice = GetValidNumber();
+                if (gameModeChoice != 1 && gameModeChoice != 2)
                 {
-                    Console.WriteLine(isPL ? " Nieprawidłowy wybór! Wybierz 1 lub 2." : " Invalid choice! Select 1 or 2.");
+                    Console.WriteLine(loc.InvalidChoice);
                 }
             }
 
-            bool isNewGamePlus = (gameMode == 2);
-
             Console.Clear();
             Console.WriteLine("*************************************************");
-            Console.WriteLine(isPL ? " Wybierz poziom trudności:" : " Select difficulty:");
-            Console.WriteLine(isPL ? " 1. Łatwy (1-50)" : " 1. Easy (1-50)");
-            Console.WriteLine(isPL ? " 2. Średni (1-100)" : " 2. Medium (1-100)");
-            Console.WriteLine(isPL ? " 3. Trudny (1-250)" : " 3. Hard (1-250)");
+            Console.WriteLine(loc.SelectDifficulty);
+            Console.WriteLine(loc.Easy);
+            Console.WriteLine(loc.Medium);
+            Console.WriteLine(loc.Hard);
 
             int diffChoice = 0;
             while (diffChoice < 1 || diffChoice > 3)
             {
-                Console.Write(isPL ? " Twój wybór: " : " Your choice: ");
+                Console.Write(loc.YourChoice);
                 diffChoice = GetValidNumber();
                 if (diffChoice < 1 || diffChoice > 3)
                 {
-                    Console.WriteLine(isPL ? " Nieprawidłowy wybór! Wybierz 1, 2 lub 3." : " Invalid choice! Select 1, 2 or 3.");
+                    Console.WriteLine(loc.InvalidChoice);
                 }
             }
 
@@ -61,17 +58,24 @@ namespace RandomNumberC_
             if (diffChoice == 1) { maxNum = 50; diffName = "Easy"; ngPlusInterval = 6; }
             else if (diffChoice == 3) { maxNum = 250; diffName = "Hard"; ngPlusInterval = 8; }
 
+            bool isNewGamePlus = (gameModeChoice == 2);
+            bool isPL = loc.LanguageCode == "PL";
+
+            GameMode mode = isNewGamePlus
+                ? new NewGamePlusMode(maxNum, diffName, isPL, ngPlusInterval)
+                : new StandardGameMode(maxNum, diffName, isPL);
+
             int maxAttemptsAllowed = 0;
             bool bettingActive = false;
 
-            if (!isNewGamePlus && Settings.IsBettingEnabled)
+            if (mode.CanUseBetting() && Settings.IsBettingEnabled)
             {
                 Console.WriteLine("*************************************************");
-                Console.Write(isPL ? " Chcesz założyć się o liczbę prób? (1 - Tak, 0 - Nie): " : " Want to bet on the number of tries? (1 - Yes, 0 - No): ");
+                Console.Write(loc.BetPrompt);
                 if (GetValidNumber(0, 1) == 1)
                 {
                     bettingActive = true;
-                    Console.Write(isPL ? " W ilu próbach zgadniesz?: " : " How many tries will it take you?: ");
+                    Console.Write(loc.BetHowMany);
                     maxAttemptsAllowed = GetValidNumber(1, maxNum);
                 }
             }
@@ -85,8 +89,8 @@ namespace RandomNumberC_
 
             Console.Clear();
             Console.WriteLine("*************************************************");
-            Console.WriteLine(isPL ? "             GRA SIĘ ROZPOCZYNA!             " : "             THE GAME STARTS NOW!            ");
-            Console.WriteLine(isPL ? $"   Zgadnij liczbę od 1 do {maxNum}" : $"   Guess a number from 1 to {maxNum}");
+            Console.WriteLine(loc.GameStarts);
+            Console.WriteLine(loc.GuessNumberRange(maxNum));
             Console.WriteLine("*************************************************");
 
             while (guess != secret)
@@ -96,52 +100,62 @@ namespace RandomNumberC_
                 if (bettingActive && attempts > maxAttemptsAllowed)
                 {
                     timer.Stop();
-                    Console.WriteLine(isPL ? "\n>>> Przegrałeś zakład! Brak szans. <<<" : "\n>>> You lost your bet! No more chances. <<<");
-                    Console.WriteLine(isPL ? $" Wylosowana liczba to: {secret}" : $" The number was: {secret}");
-                    Console.WriteLine(isPL ? " Naciśnij Enter, aby wyjść." : " Press Enter to exit.");
+                    Console.WriteLine(loc.BetLost);
+                    Console.WriteLine(loc.BetNumberWas(secret));
+                    Console.WriteLine(loc.BetPressEnter);
                     Console.ReadLine();
                     return;
                 }
 
-                if (isNewGamePlus && attempts > 1 && (attempts - 1) % ngPlusInterval == 0)
-                {
-                    secret = _random.Next(1, maxNum + 1);
-                    Console.WriteLine(isPL ? "\n [!] UWAGA! Liczba została przelosowana! [!]" : "\n [!] WARNING! The number has been rerolled! [!]");
-                }
+                secret = mode.CheckAndMaybeReroll(secret, attempts);
 
-                Console.Write(isPL ? $" Próba #{attempts}. Podaj liczbę: " : $" Attempt #{attempts}. Enter a number: ");
+                Console.Write(loc.Attempt(attempts));
                 guess = GetValidNumber(1, maxNum);
 
                 if (guess == secret)
                 {
                     timer.Stop();
-                    int timeSpent = (int)timer.Elapsed.TotalSeconds;
+                    int timeSpent = (int)Math.Round(timer.Elapsed.TotalSeconds);
 
-                    Console.WriteLine(isPL ? "\n*** GRATULACJE! ZGADŁEŚ! ***" : "\n*** CONGRATULATIONS! YOU GUESSED IT! ***");
-                    Console.WriteLine(isPL ? $" Liczba: {secret}" : $" Number: {secret}");
-                    Console.WriteLine(isPL ? $" Zużyte próby: {attempts}" : $" Attempts spent: {attempts}");
-                    Console.WriteLine(isPL ? $" Czas gry: {timeSpent} sek." : $" Time spent: {timeSpent} sec.");
+                    Console.WriteLine(loc.Congratulations);
+                    Console.WriteLine(loc.NumberWas(secret));
+                    Console.WriteLine(loc.AttemptsSpent(attempts));
+                    Console.WriteLine(loc.TimeSpent(timeSpent));
 
-                    Console.Write(isPL ? " Podaj swoje imię (bez spacji): " : " Enter your name (no spaces): ");
-                    string playerName = Console.ReadLine()?.Trim();
-                    if (string.IsNullOrEmpty(playerName)) playerName = "Unknown";
+                    string playerName = GetValidName();
 
-                    _hallOfFame.AddRecord(playerName, attempts, timeSpent, diffName, isNewGamePlus);
+                    _hallOfFame.AddRecord(playerName, attempts, timeSpent, diffName, isNewGamePlus, bettingActive);
 
-                    Console.WriteLine(isPL ? " Wynik zapisany! Naciśnij Enter." : " Result saved! Press Enter.");
+                    Console.WriteLine(loc.ResultSaved);
                     Console.ReadLine();
                 }
                 else
                 {
-
-                    PrintRandomMessage(guess > secret, isPL);
+                    PrintRandomMessage(guess > secret);
                 }
             }
         }
 
+        private string GetValidName()
+        {
+            var loc = Settings.Localizer;
+
+            Console.Write(loc.EnterName);
+            string name = Console.ReadLine()?.Trim();
+
+            if (string.IsNullOrEmpty(name))
+            {
+                name = "Unknown";
+            }
+
+            name = name.Replace(' ', '_');
+
+            return name;
+        }
+
         private int GetValidNumber(int min = int.MinValue, int max = int.MaxValue)
         {
-            bool isPL = Settings.Language == "PL";
+            var loc = Settings.Localizer;
             int number;
 
             while (true)
@@ -150,15 +164,13 @@ namespace RandomNumberC_
 
                 if (!int.TryParse(input, out number))
                 {
-                    Console.Write(isPL ? " Błąd! Wprowadź poprawną liczbę: " : " Error! Please enter a valid number: ");
+                    Console.Write(loc.ErrorValidNumber);
                     continue;
                 }
 
                 if (number < min || number > max)
                 {
-                    Console.Write(isPL
-                        ? $" Błąd! Podaj liczbę z zakresu {min}-{max}: "
-                        : $" Error! Enter a number between {min} and {max}: ");
+                    Console.Write(loc.ErrorRange(min, max));
                     continue;
                 }
 
@@ -166,36 +178,15 @@ namespace RandomNumberC_
             }
         }
 
-        private void PrintRandomMessage(bool isHigh, bool isPL)
+        private void PrintRandomMessage(bool isHigh)
         {
             int r = _random.Next(0, 5);
+            var loc = Settings.Localizer;
 
             if (isHigh)
-            {
-                if (isPL)
-                {
-                    string[] msgs = { "Za dużo!", "Celuj niżej.", "Przesadziłeś, podaj mniejszą.", "Liczba jest za duża.", "Zejdź trochę w dół." };
-                    Console.WriteLine($" -> {msgs[r]}");
-                }
-                else
-                {
-                    string[] msgs = { "Too much!", "Aim lower.", "You exaggerated, gimme less.", "The number is too big.", "Go down a bit." };
-                    Console.WriteLine($" -> {msgs[r]}");
-                }
-            }
+                Console.WriteLine(loc.TooHigh(r));
             else
-            {
-                if (isPL)
-                {
-                    string[] msgs = { "Za mało!", "Celuj wyżej.", "Potrzeba większej liczby.", "Liczba jest za mała.", "Daj więcej!" };
-                    Console.WriteLine($" -> {msgs[r]}");
-                }
-                else
-                {
-                    string[] msgs = { "Not enough!", "Aim higher.", "Need a larger number.", "The number is too small.", "Give me more!" };
-                    Console.WriteLine($" -> {msgs[r]}");
-                }
-            }
+                Console.WriteLine(loc.TooLow(r));
         }
     }
 }

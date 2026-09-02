@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 
 namespace RandomNumberC_
 {
@@ -7,6 +6,14 @@ namespace RandomNumberC_
     {
         public static string Language { get; private set; } = "PL";
         public static bool IsBettingEnabled { get; private set; } = true;
+        public static ILocalizer Localizer { get; private set; } = new PolishLocalizer();
+
+        private readonly HallOfFame _hallOfFame;
+
+        public Settings(HallOfFame hallOfFame)
+        {
+            _hallOfFame = hallOfFame;
+        }
 
         public void ShowSettings()
         {
@@ -16,29 +23,18 @@ namespace RandomNumberC_
             {
                 Console.Clear();
                 Console.WriteLine("*************************************************");
-                Console.WriteLine(Language == "PL" ? "                  USTAWIENIA                   " : "                   SETTINGS                    ");
+                Console.WriteLine(Localizer.SettingsTitle);
                 Console.WriteLine("*************************************************");
 
-                string betStatusPL = IsBettingEnabled ? "Włączony" : "Wyłączony";
-                string betStatusEN = IsBettingEnabled ? "Enabled" : "Disabled";
+                string betStatus = IsBettingEnabled ? Localizer.BettingEnabled : Localizer.BettingDisabled;
 
-                if (Language == "PL")
-                {
-                    Console.WriteLine($"1. Język gry: {Language}");
-                    Console.WriteLine($"2. Tryb zakładu: {betStatusPL}");
-                    Console.WriteLine("3. Wyczyść listę rekordów (Hall of Fame)");
-                    Console.WriteLine("4. Powrót do menu głównego");
-                }
-                else
-                {
-                    Console.WriteLine($"1. Game Language: {Language}");
-                    Console.WriteLine($"2. Betting Mode: {betStatusEN}");
-                    Console.WriteLine("3. Clear Hall of Fame records");
-                    Console.WriteLine("4. Return to Main Menu");
-                }
+                Console.WriteLine($"{Localizer.LanguageSetting}{Language}");
+                Console.WriteLine($"{Localizer.BettingMode}{betStatus}");
+                Console.WriteLine(Localizer.ClearRecords);
+                Console.WriteLine(Localizer.ReturnMainMenu);
 
                 Console.WriteLine("*************************************************");
-                Console.Write(Language == "PL" ? "Wybierz opcję: " : "Select an option: ");
+                Console.Write(Localizer.SelectOption);
 
                 string choice = Console.ReadLine();
 
@@ -46,6 +42,7 @@ namespace RandomNumberC_
                 {
                     case "1":
                         Language = (Language == "PL") ? "EN" : "PL";
+                        Localizer = (Language == "PL") ? new PolishLocalizer() : new EnglishLocalizer();
                         break;
                     case "2":
                         IsBettingEnabled = !IsBettingEnabled;
@@ -57,7 +54,7 @@ namespace RandomNumberC_
                         isRunning = false;
                         break;
                     default:
-                        Console.WriteLine(Language == "PL" ? "Nieprawidłowy wybór! Naciśnij Enter." : "Invalid choice! Press Enter.");
+                        Console.WriteLine(Localizer.InvalidChoice);
                         Console.ReadLine();
                         break;
                 }
@@ -66,25 +63,17 @@ namespace RandomNumberC_
 
         private void ClearHallOfFame()
         {
-            Console.Write(Language == "PL" ? "Czy na pewno chcesz usunąć wszystkie rekordy? (T/N): " : "Are you sure you want to clear all records? (Y/N): ");
-
+            Console.Write(Localizer.ConfirmClear);
             string confirm = Console.ReadLine()?.Trim().ToUpper();
-
             if (confirm == "Y" || confirm == "T")
             {
-                string fileName = "scores.txt";
-
-                if (File.Exists(fileName))
-                {
-                    File.Delete(fileName);
-                }
-                Console.WriteLine(Language == "PL" ? "Rekordy zostały usunięte! Naciśnij Enter." : "Records have been cleared! Press Enter.");
+                _hallOfFame.ClearAllRecords();
+                Console.WriteLine(Localizer.RecordsCleared);
             }
             else
             {
-                Console.WriteLine(Language == "PL" ? "Anulowano. Naciśnij Enter." : "Cancelled. Press Enter.");
+                Console.WriteLine(Localizer.Cancelled);
             }
-
             Console.ReadLine();
         }
     }

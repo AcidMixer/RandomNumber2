@@ -5,6 +5,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{D5DB02AC-FBF8-4494-B28E-6921D3E8523F}</ProjectGuid>
+    <LangVersion>10.0</LangVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>RandomNumberC_</RootNamespace>
     <AssemblyName>RandomNumberC#</AssemblyName>
@@ -43,13 +44,19 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EnglishLocalizer.cs" />
     <Compile Include="Game.cs" />
+    <Compile Include="GameMode.cs" />
     <Compile Include="HallOfFame.cs" />
+    <Compile Include="ILocalizer.cs" />
     <Compile Include="MainMenu.cs" />
+    <Compile Include="NewGamePlusMode.cs" />
     <Compile Include="PlayerRecord.cs" />
+    <Compile Include="PolishLocalizer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Settings.cs" />
+    <Compile Include="StandardGameMode.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
