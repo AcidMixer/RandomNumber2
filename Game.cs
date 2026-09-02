@@ -22,7 +22,6 @@ namespace RandomNumberC_
             Console.WriteLine(isPL ? " Wybierz tryb gry:" : " Select game mode:");
             Console.WriteLine(isPL ? " 1. Standardowa (Zgadnij liczbę 1)" : " 1. Standard (Guess the Number 1)");
             Console.WriteLine(isPL ? " 2. Nowa gra plus (Liczba zmienia się co kilka tur)" : " 2. New Game Plus (Number rerolls every few turns)");
-            Console.Write(isPL ? " Twój wybór: " : " Your choice: ");
 
             int gameMode = 0;
             while (gameMode != 1 && gameMode != 2)
@@ -43,7 +42,6 @@ namespace RandomNumberC_
             Console.WriteLine(isPL ? " 1. Łatwy (1-50)" : " 1. Easy (1-50)");
             Console.WriteLine(isPL ? " 2. Średni (1-100)" : " 2. Medium (1-100)");
             Console.WriteLine(isPL ? " 3. Trudny (1-250)" : " 3. Hard (1-250)");
-            Console.Write(isPL ? " Twój wybór: " : " Your choice: ");
 
             int diffChoice = 0;
             while (diffChoice < 1 || diffChoice > 3)
@@ -63,9 +61,6 @@ namespace RandomNumberC_
             if (diffChoice == 1) { maxNum = 50; diffName = "Easy"; ngPlusInterval = 6; }
             else if (diffChoice == 3) { maxNum = 250; diffName = "Hard"; ngPlusInterval = 8; }
 
-            if (diffChoice == 1) { maxNum = 50; diffName = "Easy"; ngPlusInterval = 6; }
-            else if (diffChoice == 3) { maxNum = 250; diffName = "Hard"; ngPlusInterval = 8; }
-
             int maxAttemptsAllowed = 0;
             bool bettingActive = false;
 
@@ -73,11 +68,11 @@ namespace RandomNumberC_
             {
                 Console.WriteLine("*************************************************");
                 Console.Write(isPL ? " Chcesz założyć się o liczbę prób? (1 - Tak, 0 - Nie): " : " Want to bet on the number of tries? (1 - Yes, 0 - No): ");
-                if (GetValidNumber() == 1)
+                if (GetValidNumber(0, 1) == 1)
                 {
                     bettingActive = true;
                     Console.Write(isPL ? " W ilu próbach zgadniesz?: " : " How many tries will it take you?: ");
-                    maxAttemptsAllowed = GetValidNumber();
+                    maxAttemptsAllowed = GetValidNumber(1, maxNum);
                 }
             }
 
@@ -115,7 +110,7 @@ namespace RandomNumberC_
                 }
 
                 Console.Write(isPL ? $" Próba #{attempts}. Podaj liczbę: " : $" Attempt #{attempts}. Enter a number: ");
-                guess = GetValidNumber();
+                guess = GetValidNumber(1, maxNum);
 
                 if (guess == secret)
                 {
@@ -144,15 +139,31 @@ namespace RandomNumberC_
             }
         }
 
-        private int GetValidNumber()
+        private int GetValidNumber(int min = int.MinValue, int max = int.MaxValue)
         {
+            bool isPL = Settings.Language == "PL";
             int number;
 
-            while (!int.TryParse(Console.ReadLine(), out number))
+            while (true)
             {
-                Console.Write(Settings.Language == "PL" ? " Błąd! Wprowadź poprawną liczbę: " : " Error! Please enter a valid number: ");
+                string input = Console.ReadLine();
+
+                if (!int.TryParse(input, out number))
+                {
+                    Console.Write(isPL ? " Błąd! Wprowadź poprawną liczbę: " : " Error! Please enter a valid number: ");
+                    continue;
+                }
+
+                if (number < min || number > max)
+                {
+                    Console.Write(isPL
+                        ? $" Błąd! Podaj liczbę z zakresu {min}-{max}: "
+                        : $" Error! Enter a number between {min} and {max}: ");
+                    continue;
+                }
+
+                return number;
             }
-            return number;
         }
 
         private void PrintRandomMessage(bool isHigh, bool isPL)
