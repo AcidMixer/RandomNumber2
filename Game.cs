@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Linq;
 
 namespace RandomNumberC_
 {
@@ -7,31 +8,24 @@ namespace RandomNumberC_
     {
         private HallOfFame _hallOfFame;
         private Random _random = new Random();
-
-        public Game(HallOfFame hof)
+        private Settings _settings;
+        public Game(HallOfFame hof, Settings settings)
         {
             _hallOfFame = hof;
+            _settings = settings;
         }
 
         public void Start()
         {
             Console.Clear();
-            var loc = Settings.Localizer;
+            var loc = _settings.Localizer;
             Console.WriteLine("*************************************************");
             Console.WriteLine(loc.SelectGameMode);
             Console.WriteLine(loc.StandardMode);
             Console.WriteLine(loc.NewGamePlusMode);
 
-            int gameModeChoice = 0;
-            while (gameModeChoice != 1 && gameModeChoice != 2)
-            {
-                Console.Write(loc.YourChoice);
-                gameModeChoice = GetValidNumber();
-                if (gameModeChoice != 1 && gameModeChoice != 2)
-                {
-                    Console.WriteLine(loc.InvalidChoice);
-                }
-            }
+            Console.Write(loc.YourChoice);
+            int gameModeChoice = GetValidNumber(1, 2);
 
             Console.Clear();
             Console.WriteLine("*************************************************");
@@ -40,35 +34,36 @@ namespace RandomNumberC_
             Console.WriteLine(loc.Medium);
             Console.WriteLine(loc.Hard);
 
-            int diffChoice = 0;
-            while (diffChoice < 1 || diffChoice > 3)
-            {
-                Console.Write(loc.YourChoice);
-                diffChoice = GetValidNumber();
-                if (diffChoice < 1 || diffChoice > 3)
-                {
-                    Console.WriteLine(loc.InvalidChoice);
-                }
-            }
+            Console.Write(loc.YourChoice);
+            int diffChoice = GetValidNumber(1, 3);
 
             int maxNum = 100;
             string diffName = "Medium";
             int ngPlusInterval = 7;
 
-            if (diffChoice == 1) { maxNum = 50; diffName = "Easy"; ngPlusInterval = 6; }
-            else if (diffChoice == 3) { maxNum = 250; diffName = "Hard"; ngPlusInterval = 8; }
+            if (diffChoice == 1) 
+            { 
+                maxNum = 50; 
+                diffName = "Easy"; 
+                ngPlusInterval = 6; 
+            }
+            else if (diffChoice == 3) 
+            { 
+                maxNum = 250; 
+                diffName = "Hard"; 
+                ngPlusInterval = 8; 
+            }
 
             bool isNewGamePlus = (gameModeChoice == 2);
-            bool isPL = loc.LanguageCode == "PL";
 
             GameMode mode = isNewGamePlus
-                ? new NewGamePlusMode(maxNum, diffName, isPL, ngPlusInterval)
-                : new StandardGameMode(maxNum, diffName, isPL);
+                ? new NewGamePlusMode(maxNum, diffName, ngPlusInterval, _random, _settings)
+                : new StandardGameMode(maxNum, diffName, _random, _settings);
 
             int maxAttemptsAllowed = 0;
             bool bettingActive = false;
 
-            if (mode.CanUseBetting() && Settings.IsBettingEnabled)
+            if (mode.CanUseBetting() && _settings.IsBettingEnabled)
             {
                 Console.WriteLine("*************************************************");
                 Console.Write(loc.BetPrompt);
@@ -76,7 +71,7 @@ namespace RandomNumberC_
                 {
                     bettingActive = true;
                     Console.Write(loc.BetHowMany);
-                    maxAttemptsAllowed = GetValidNumber(1, maxNum);
+                    maxAttemptsAllowed = GetValidNumber(1, 999);
                 }
             }
 
@@ -89,6 +84,7 @@ namespace RandomNumberC_
 
             Console.Clear();
             Console.WriteLine("*************************************************");
+            Console.WriteLine($"{loc.ModeLabel}{mode.GetModeName()}");
             Console.WriteLine(loc.GameStarts);
             Console.WriteLine(loc.GuessNumberRange(maxNum));
             Console.WriteLine("*************************************************");
@@ -135,27 +131,29 @@ namespace RandomNumberC_
                 }
             }
         }
-
         private string GetValidName()
         {
-            var loc = Settings.Localizer;
-
+            var loc = _settings.Localizer;
             Console.Write(loc.EnterName);
             string name = Console.ReadLine()?.Trim();
 
-            if (string.IsNullOrEmpty(name))
+            while (string.IsNullOrEmpty(name) || name.Contains(' '))
             {
-                name = "Unknown";
+                Console.Write(loc.ErrorNameFormat);
+                name = Console.ReadLine()?.Trim();
             }
 
-            name = name.Replace(' ', '_');
+            name = name.Replace('|', '_'); 
+
+            if (name.Length > 20)
+                name = name.Substring(0, 20);
 
             return name;
         }
 
         private int GetValidNumber(int min = int.MinValue, int max = int.MaxValue)
         {
-            var loc = Settings.Localizer;
+            var loc = _settings.Localizer;
             int number;
 
             while (true)
@@ -181,7 +179,7 @@ namespace RandomNumberC_
         private void PrintRandomMessage(bool isHigh)
         {
             int r = _random.Next(0, 5);
-            var loc = Settings.Localizer;
+            var loc = _settings.Localizer;
 
             if (isHigh)
                 Console.WriteLine(loc.TooHigh(r));

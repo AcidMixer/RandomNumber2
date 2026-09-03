@@ -9,56 +9,66 @@ namespace RandomNumberC_
     {
         private string fileName = "scores.txt";
         private List<PlayerRecord> allRecords = new List<PlayerRecord>();
-        private PlayerRecord _lastAddedRecord = null;
+        private bool _hasRecordsCache = false;
 
         public HallOfFame()
         {
             LoadScores();
+            _hasRecordsCache = allRecords.Count > 0;
         }
 
         public bool HasAnyRecords()
         {
-            LoadScores();
-            return allRecords.Count > 0;
+            return _hasRecordsCache;
         }
 
         public void LoadScores()
         {
             allRecords.Clear();
-            if (!File.Exists(fileName)) return;
+            if (!File.Exists(fileName))
+            {
+                _hasRecordsCache = false;
+                return;
+            }
 
             try
             {
                 string[] lines = File.ReadAllLines(fileName);
                 foreach (string line in lines)
                 {
-                    string[] parts = line.Split('|');
-
-                    if (parts.Length == 5)
+                    try
                     {
-                        string name = parts[0];
-                        int attempts = int.Parse(parts[1]);
-                        int time = int.Parse(parts[2]);
-                        string diff = parts[3];
-                        bool isNgPlus = bool.Parse(parts[4]);
-
-                        allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, false));
+                        string[] parts = line.Split('|');
+                        if (parts.Length == 5)
+                        {
+                            string name = parts[0];
+                            int attempts = int.Parse(parts[1]);
+                            int time = int.Parse(parts[2]);
+                            string diff = parts[3];
+                            bool isNgPlus = bool.Parse(parts[4]);
+                            allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, false));
+                        }
+                        else if (parts.Length == 6)
+                        {
+                            string name = parts[0];
+                            int attempts = int.Parse(parts[1]);
+                            int time = int.Parse(parts[2]);
+                            string diff = parts[3];
+                            bool isNgPlus = bool.Parse(parts[4]);
+                            bool isBetting = bool.Parse(parts[5]);
+                            allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, isBetting));
+                        }
                     }
-                    else if (parts.Length == 6)
+                    catch
                     {
-                        string name = parts[0];
-                        int attempts = int.Parse(parts[1]);
-                        int time = int.Parse(parts[2]);
-                        string diff = parts[3];
-                        bool isNgPlus = bool.Parse(parts[4]);
-                        bool isBetting = bool.Parse(parts[5]);
-
-                        allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, isBetting));
+                        continue;
                     }
                 }
             }
             catch
-            { }
+            {
+            }
+            _hasRecordsCache = allRecords.Count > 0;
         }
 
         public void SaveScores()
@@ -76,11 +86,10 @@ namespace RandomNumberC_
             { }
         }
 
-        public void ClearRecords()
+        public void ClearAllRecords()
         {
             allRecords.Clear();
-            _lastAddedRecord = null;
-
+            _hasRecordsCache = false;
             if (File.Exists(fileName))
                 File.Delete(fileName);
         }
@@ -89,38 +98,17 @@ namespace RandomNumberC_
         {
             var record = new PlayerRecord(name, attempts, timeInSeconds, difficulty, isNewGamePlus, isBetting);
             allRecords.Add(record);
-            _lastAddedRecord = record;
             SaveScores();
+            _hasRecordsCache = true;
         }
 
-        public void ClearAllRecords()
-        {
-            allRecords.Clear();
-            if (File.Exists(fileName))
-            {
-                File.Delete(fileName);
-            }
-        }
-
-        private bool IsSameRecord(PlayerRecord a, PlayerRecord b)
-        {
-            if (a == null || b == null) return false;
-
-            return a.Name == b.Name
-                && a.Attempts == b.Attempts
-                && a.TimeInSeconds == b.TimeInSeconds
-                && a.Difficulty == b.Difficulty
-                && a.IsNewGamePlus == b.IsNewGamePlus
-                && a.IsBetting == b.IsBetting;
-        }
-
-        public void ShowHallOfFame()
+        public void ShowHallOfFame(Settings settings)
         {
             string currentDiff = "Easy";
             bool isRunning = true;
             while (isRunning)
             {
-                var loc = Settings.Localizer;
+                var loc = settings.Localizer;
                 Console.Clear();
                 Console.WriteLine("*************************************************");
                 Console.WriteLine(loc.HallOfFameTitle);
@@ -141,7 +129,7 @@ namespace RandomNumberC_
                 }
                 else
                 {
-                    Console.WriteLine(string.Format(" {0,-4} {1,-22} {2,-10} {3,-10}",
+                    Console.WriteLine(string.Format(" {0,-4} {1,-35} {2,-10} {3,-10}",
                         loc.RankHeader, loc.PlayerHeader, loc.AttemptsHeader, loc.TimeHeader));
 
                     for (int i = 0; i < filteredTop5.Count; i++)
@@ -151,8 +139,8 @@ namespace RandomNumberC_
                         if (record.IsNewGamePlus) prefix += loc.NgPlusTag;
                         if (record.IsBetting) prefix += loc.BetTag;
                         string displayName = prefix + record.Name;
-
-                        Console.WriteLine(string.Format(" {0,-4} {1,-22} {2,-10} {3,-10}",
+                        if (displayName.Length > 35) displayName = displayName.Substring(0, 35);
+                        Console.WriteLine(string.Format(" {0,-4} {1,-35} {2,-10} {3,-10}",
                             i + 1, displayName, record.Attempts, record.TimeInSeconds));
                     }
                 }
@@ -166,6 +154,11 @@ namespace RandomNumberC_
                 else if (choice == "2") currentDiff = "Medium";
                 else if (choice == "3") currentDiff = "Hard";
                 else if (choice == "4") isRunning = false;
+                else
+                {
+                    Console.WriteLine(loc.InvalidChoice);
+                    Console.ReadLine();
+                }
             }
         }
     }

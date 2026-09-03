@@ -7,7 +7,7 @@
         // MainMenu
         string GameTitle { get; }
         string NewGame { get; }
-        string Settings { get; }
+        string SettingsMenuItem { get; }
         string HallOfFame { get; }
         string Exit { get; }
         string ExitWithRecords { get; }
@@ -19,14 +19,15 @@
         string StandardMode { get; }
         string NewGamePlusMode { get; }
         string YourChoice { get; }
-        string InvalidChoice12 { get; }
+        string StandardModeName { get; }
+        string NewGamePlusModeName { get; }
+        string ModeLabel { get; }
 
         // Difficulty
         string SelectDifficulty { get; }
         string Easy { get; }
         string Medium { get; }
         string Hard { get; }
-        string InvalidChoice123 { get; }
 
         // Betting
         string BetPrompt { get; }
@@ -62,8 +63,6 @@
         string AttemptsHeader { get; }
         string TimeHeader { get; }
         string ShowEasy { get; }
-        string ShowMedium { get; }
-        string ShowHard { get; }
         string ReturnToMenu { get; }
 
         // Settings screen
@@ -77,6 +76,7 @@
 
         // Confirmations
         string ConfirmClear { get; }
+        string ConfirmYesKey { get; }
         string RecordsCleared { get; }
         string Cancelled { get; }
 
@@ -87,5 +87,6 @@
         // Errors
         string ErrorValidNumber { get; }
         string ErrorRange(int min, int max);
+        string ErrorNameFormat { get; }
     }
 }

@@ -6,14 +6,15 @@ namespace RandomNumberC_
         {
             protected int maxNum;
             protected string diffName;
-            protected Random random = new Random();
-            protected bool isPL;
+            protected Random random;
+            protected Settings settings;
 
-            public GameMode(int maxNum, string diffName, bool isPL)
+            public GameMode(int maxNum, string diffName, Random random, Settings settings)
             {
                 this.maxNum = maxNum;
                 this.diffName = diffName;
-                this.isPL = isPL;
+                this.random = random;
+                this.settings = settings;
             }
             public abstract int CheckAndMaybeReroll(int secret, int attempts);
 

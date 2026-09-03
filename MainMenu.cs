@@ -17,13 +17,13 @@ namespace RandomNumberC_
             bool isRunning = true;
             while (isRunning)
             {
-                var loc = Settings.Localizer;
+                var loc = settingsMenu.Localizer;
                 Console.Clear();
                 Console.WriteLine("*************************************************");
                 Console.WriteLine(loc.GameTitle);
                 Console.WriteLine("*************************************************");
                 Console.WriteLine(loc.NewGame);
-                Console.WriteLine(loc.Settings);
+                Console.WriteLine(loc.SettingsMenuItem);
 
                 bool hasRecords = hallOfFame.HasAnyRecords();
                 if (hasRecords)
@@ -41,7 +41,7 @@ namespace RandomNumberC_
                 string choice = Console.ReadLine();
                 if (choice == "1")
                 {
-                    Game game = new Game(hallOfFame);
+                    Game game = new Game(hallOfFame, settingsMenu);
                     game.Start();
                 }
                 else if (choice == "2")
@@ -50,7 +50,7 @@ namespace RandomNumberC_
                 }
                 else if (hasRecords && choice == "3")
                 {
-                    hallOfFame.ShowHallOfFame();
+                    hallOfFame.ShowHallOfFame(settingsMenu);
                 }
                 else if ((hasRecords && choice == "4") || (!hasRecords && choice == "3"))
                 {

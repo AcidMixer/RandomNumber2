@@ -1,8 +1,12 @@
-﻿namespace RandomNumberC_
+﻿using System;
+
+namespace RandomNumberC_
 {
     internal class StandardGameMode : GameMode
     {
-        public StandardGameMode(int maxNum, string diffName, bool isPL) : base(maxNum, diffName, isPL) { }
+        public StandardGameMode(int maxNum, string diffName, Random random, Settings settings) : base(maxNum, diffName, random, settings) 
+        { 
+        }
 
         public override int CheckAndMaybeReroll(int secret, int attempts)
         {
@@ -11,6 +15,6 @@
 
         public override bool CanUseBetting() => true;
 
-        public override string GetModeName() => isPL ? "Standardowa" : "Standard";
+        public override string GetModeName() => settings.Localizer.StandardModeName;
     }
 }

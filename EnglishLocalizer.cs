@@ -6,7 +6,7 @@
 
         public string GameTitle => "           GAME: GUESS THE NUMBER             ";
         public string NewGame => " 1. New Game";
-        public string Settings => " 2. Settings";
+        public string SettingsMenuItem => " 2. Settings";
         public string HallOfFame => " 3. Hall of Fame";
         public string Exit => " 3. Exit";
         public string ExitWithRecords => " 4. Exit";
@@ -17,13 +17,13 @@
         public string StandardMode => " 1. Standard (Guess the Number)";
         public string NewGamePlusMode => " 2. New Game Plus (Number rerolls every few turns)";
         public string YourChoice => " Your choice: ";
-        public string InvalidChoice12 => " Invalid choice! Select 1 or 2.";
-
+        public string StandardModeName => "Standard";
+        public string NewGamePlusModeName => "New Game Plus";
+        public string ModeLabel => " Mode: ";
         public string SelectDifficulty => " Select difficulty:";
         public string Easy => " 1. Easy (1-50)";
         public string Medium => " 2. Medium (1-100)";
         public string Hard => " 3. Hard (1-250)";
-        public string InvalidChoice123 => " Invalid choice! Select 1, 2 or 3.";
 
         public string BetPrompt => " Want to bet on the number of tries? (1 - Yes, 0 - No): ";
         public string BetHowMany => " How many tries will it take you?: ";
@@ -66,8 +66,6 @@
         public string AttemptsHeader => "Attempts";
         public string TimeHeader => "Time (s)";
         public string ShowEasy => " 1. Show Easy | 2. Show Medium | 3. Show Hard";
-        public string ShowMedium => "";
-        public string ShowHard => "";
         public string ReturnToMenu => " 4. Return to Main Menu";
 
         public string SettingsTitle => "                   SETTINGS                    ";
@@ -79,6 +77,7 @@
         public string ReturnMainMenu => "4. Return to Main Menu";
 
         public string ConfirmClear => "Are you sure you want to clear all records? (Y/N): ";
+        public string ConfirmYesKey => "Y";
         public string RecordsCleared => "Records have been cleared! Press Enter.";
         public string Cancelled => "Cancelled. Press Enter.";
 
@@ -87,5 +86,6 @@
 
         public string ErrorValidNumber => " Error! Please enter a valid number: ";
         public string ErrorRange(int min, int max) => $" Error! Enter a number between {min} and {max}: ";
+        public string ErrorNameFormat => " Error! Name cannot be empty or contain spaces: ";
     }
 }

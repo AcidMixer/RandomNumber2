@@ -4,9 +4,9 @@ namespace RandomNumberC_
 {
     internal class Settings
     {
-        public static string Language { get; private set; } = "PL";
-        public static bool IsBettingEnabled { get; private set; } = true;
-        public static ILocalizer Localizer { get; private set; } = new PolishLocalizer();
+        public string Language { get; private set; } = "PL";
+        public bool IsBettingEnabled { get; private set; } = true;
+        public ILocalizer Localizer { get; private set; } = new PolishLocalizer();
 
         private readonly HallOfFame _hallOfFame;
 
@@ -65,7 +65,7 @@ namespace RandomNumberC_
         {
             Console.Write(Localizer.ConfirmClear);
             string confirm = Console.ReadLine()?.Trim().ToUpper();
-            if (confirm == "Y" || confirm == "T")
+            if (confirm == Localizer.ConfirmYesKey)
             {
                 _hallOfFame.ClearAllRecords();
                 Console.WriteLine(Localizer.RecordsCleared);

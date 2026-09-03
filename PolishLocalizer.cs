@@ -6,7 +6,7 @@
 
         public string GameTitle => "            GRA: ZGADNIJ LICZBĘ               ";
         public string NewGame => " 1. Nowa gra";
-        public string Settings => " 2. Ustawienia";
+        public string SettingsMenuItem => " 2. Ustawienia";
         public string HallOfFame => " 3. Hall of Fame";
         public string Exit => " 3. Wyjście";
         public string ExitWithRecords => " 4. Wyjście";
@@ -17,13 +17,13 @@
         public string StandardMode => " 1. Standardowa (Zgadnij liczbę)";
         public string NewGamePlusMode => " 2. Nowa gra plus (Liczba zmienia się co kilka tur)";
         public string YourChoice => " Twój wybór: ";
-        public string InvalidChoice12 => " Nieprawidłowy wybór! Wybierz 1 lub 2.";
-
+        public string StandardModeName => "Standardowa";
+        public string NewGamePlusModeName => "Nowa gra plus";
+        public string ModeLabel => " Tryb: ";
         public string SelectDifficulty => " Wybierz poziom trudności:";
         public string Easy => " 1. Łatwy (1-50)";
         public string Medium => " 2. Średni (1-100)";
         public string Hard => " 3. Trudny (1-250)";
-        public string InvalidChoice123 => " Nieprawidłowy wybór! Wybierz 1, 2 lub 3.";
 
         public string BetPrompt => " Chcesz założyć się o liczbę prób? (1 - Tak, 0 - Nie): ";
         public string BetHowMany => " W ilu próbach zgadniesz?: ";
@@ -66,8 +66,6 @@
         public string AttemptsHeader => "Próby";
         public string TimeHeader => "Czas (s)";
         public string ShowEasy => " 1. Poziom Łatwy | 2. Poziom Średni | 3. Poziom Trudny";
-        public string ShowMedium => "";
-        public string ShowHard => "";
         public string ReturnToMenu => " 4. Powrót do menu głównego";
 
         public string SettingsTitle => "                  USTAWIENIA                   ";
@@ -79,6 +77,7 @@
         public string ReturnMainMenu => "4. Powrót do menu głównego";
 
         public string ConfirmClear => "Czy na pewno chcesz usunąć wszystkie rekordy? (T/N): ";
+        public string ConfirmYesKey => "T";
         public string RecordsCleared => "Rekordy zostały usunięte! Naciśnij Enter.";
         public string Cancelled => "Anulowano. Naciśnij Enter.";
 
@@ -87,5 +86,6 @@
 
         public string ErrorValidNumber => " Błąd! Wprowadź poprawną liczbę: ";
         public string ErrorRange(int min, int max) => $" Błąd! Podaj liczbę z zakresu {min}-{max}: ";
+        public string ErrorNameFormat => " Błąd! Imię nie może być puste ani zawierać spacji: ";
     }
 }
