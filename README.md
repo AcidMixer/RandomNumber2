@@ -6,7 +6,7 @@
 Gra posiada interaktywne menu początkowe z sekcją ustawień, w której gracz może:
 - Zmienić język interfejsu (PL / EN).
 - Włączyć lub wyłączyć tryb zakładu (domyślnie włączony).
-- Usunąć wszystkie rekordy z Hall of Fame (wymaga potwierdzenia `T`/`N`).
+- Usunąć wszystkie rekordy z Hall of Fame (wymaga potwierdzenia `T`/`N` w wersji PL lub `Y`/`N` w wersji EN — pytanie wyświetla się w aktualnie wybranym języku).
 *Aktualne ustawienia są na bieżąco widoczne na ekranie.*
 
 ### 2. Tryby Gry
@@ -26,6 +26,7 @@ Gra zapisuje najlepsze wyniki w pliku `scores.txt`.
 - Zapisywane dane: Imię gracza, Liczba prób, Czas gry (w sekundach).
 - **Sortowanie:** Podwójne. W pierwszej kolejności decyduje najmniejsza liczba prób. W przypadku remisu wyżej znajduje się gracz, który ukończył grę w krótszym czasie.
 - Gracze, którzy ukończyli grę w trybie **Nowa Gra Plus**, są wyróżnieni specjalnym tagiem `[NG+]` przy imieniu.
+- Gracze, którzy ukończyli grę na tryb zakładu, są dodatkowo wyróżnieni tagiem `[BET]` (`[ZAKŁAD]` w wersji PL) przy imieniu.
 - Opcja podglądu Hall of Fame jest ukryta w menu głównym, dopóki nie zostanie rozegrana co najmniej jedna gra.
 
 ## 🚀 Jak uruchomić grę?
