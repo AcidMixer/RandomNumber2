@@ -44,7 +44,7 @@ namespace RandomNumberC_
                             string name = parts[0];
                             int attempts = int.Parse(parts[1]);
                             int time = int.Parse(parts[2]);
-                            string diff = parts[3];
+                            Difficulty diff = (Difficulty)Enum.Parse(typeof(Difficulty), parts[3]);
                             bool isNgPlus = bool.Parse(parts[4]);
                             allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, false));
                         }
@@ -53,7 +53,7 @@ namespace RandomNumberC_
                             string name = parts[0];
                             int attempts = int.Parse(parts[1]);
                             int time = int.Parse(parts[2]);
-                            string diff = parts[3];
+                            Difficulty diff = (Difficulty)Enum.Parse(typeof(Difficulty), parts[3]);
                             bool isNgPlus = bool.Parse(parts[4]);
                             bool isBetting = bool.Parse(parts[5]);
                             allRecords.Add(new PlayerRecord(name, attempts, time, diff, isNgPlus, isBetting));
@@ -94,7 +94,7 @@ namespace RandomNumberC_
                 File.Delete(fileName);
         }
 
-        public void AddRecord(string name, int attempts, int timeInSeconds, string difficulty, bool isNewGamePlus, bool isBetting = false)
+        public void AddRecord(string name, int attempts, int timeInSeconds, Difficulty difficulty, bool isNewGamePlus, bool isBetting = false)
         {
             var record = new PlayerRecord(name, attempts, timeInSeconds, difficulty, isNewGamePlus, isBetting);
             allRecords.Add(record);
@@ -104,17 +104,17 @@ namespace RandomNumberC_
 
         public void ShowHallOfFame(Settings settings)
         {
-            string currentDiff = "Easy";
+            Difficulty currentDiff = Difficulty.Easy;
             bool isRunning = true;
             while (isRunning)
             {
                 var loc = settings.Localizer;
                 Console.Clear();
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(loc.HallOfFameTitle);
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(loc.DifficultyLabel(currentDiff));
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
 
                 var filteredTop5 = allRecords
                     .Where(r => r.Difficulty == currentDiff)
@@ -144,15 +144,15 @@ namespace RandomNumberC_
                             i + 1, displayName, record.Attempts, record.TimeInSeconds));
                     }
                 }
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(loc.ShowEasy);
                 Console.WriteLine(loc.ReturnToMenu);
                 Console.Write(loc.SelectOption);
 
                 string choice = Console.ReadLine();
-                if (choice == "1") currentDiff = "Easy";
-                else if (choice == "2") currentDiff = "Medium";
-                else if (choice == "3") currentDiff = "Hard";
+                if (choice == "1") currentDiff = Difficulty.Easy;
+                else if (choice == "2") currentDiff = Difficulty.Medium;
+                else if (choice == "3") currentDiff = Difficulty.Hard;
                 else if (choice == "4") isRunning = false;
                 else
                 {

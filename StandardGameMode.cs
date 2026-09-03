@@ -4,7 +4,7 @@ namespace RandomNumberC_
 {
     internal class StandardGameMode : GameMode
     {
-        public StandardGameMode(int maxNum, string diffName, Random random, Settings settings) : base(maxNum, diffName, random, settings) 
+        public StandardGameMode(int maxNum, Difficulty diffName, Random random, Settings settings) : base(maxNum, diffName, random, settings) 
         { 
         }
 
@@ -15,6 +15,6 @@ namespace RandomNumberC_
 
         public override bool CanUseBetting() => true;
 
-        public override string GetModeName() => settings.Localizer.StandardModeName;
+        public override string GetModeName() => Settings.Localizer.StandardModeName;
     }
 }

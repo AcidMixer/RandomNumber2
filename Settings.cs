@@ -22,9 +22,9 @@ namespace RandomNumberC_
             while (isRunning)
             {
                 Console.Clear();
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(Localizer.SettingsTitle);
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
 
                 string betStatus = IsBettingEnabled ? Localizer.BettingEnabled : Localizer.BettingDisabled;
 
@@ -33,7 +33,7 @@ namespace RandomNumberC_
                 Console.WriteLine(Localizer.ClearRecords);
                 Console.WriteLine(Localizer.ReturnMainMenu);
 
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.Write(Localizer.SelectOption);
 
                 string choice = Console.ReadLine();

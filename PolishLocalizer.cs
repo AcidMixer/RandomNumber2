@@ -50,13 +50,13 @@
         public string TooLow(int index) => $" -> {_tooLow[index]}";
 
         public string HallOfFameTitle => "                 HALL OF FAME                  ";
-        public string DifficultyLabel(string diff)
+        public string DifficultyLabel(Difficulty diff)
         {
             return diff switch
             {
-                "Easy" => " Poziom: Łatwy (1-50)",
-                "Medium" => " Poziom: Średni (1-100)",
-                "Hard" => " Poziom: Trudny (1-250)",
+                Difficulty.Easy => " Poziom: Łatwy (1-50)",
+                Difficulty.Medium => " Poziom: Średni (1-100)",
+                Difficulty.Hard => " Poziom: Trudny (1-250)",
                 _ => $" Poziom: {diff}"
             };
         }

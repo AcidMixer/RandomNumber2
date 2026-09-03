@@ -6,7 +6,7 @@ namespace RandomNumberC_
     {
         private int rerollInterval;
 
-        public NewGamePlusMode(int maxNum, string diffName, int rerollInterval, Random random, Settings settings) 
+        public NewGamePlusMode(int maxNum, Difficulty diffName, int rerollInterval, Random random, Settings settings) 
             : base(maxNum, diffName, random, settings)
         {
             this.rerollInterval = rerollInterval;
@@ -19,14 +19,14 @@ namespace RandomNumberC_
                 int newSecret;
                 do
                 {
-                    newSecret = random.Next(1, maxNum + 1);
+                    newSecret = Random.Next(1, MaxNum + 1);
                 } while (newSecret == secret);
                 secret = newSecret;
-                Console.WriteLine(settings.Localizer.RerollWarning);
+                Console.WriteLine(Settings.Localizer.RerollWarning);
             }
             return secret;
         }
 
-        public override string GetModeName() => settings.Localizer.NewGamePlusModeName;
+        public override string GetModeName() => Settings.Localizer.NewGamePlusModeName;
     }
 }

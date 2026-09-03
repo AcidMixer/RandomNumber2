@@ -56,7 +56,7 @@
 
         // Hall of Fame
         string HallOfFameTitle { get; }
-        string DifficultyLabel(string diff);
+        string DifficultyLabel(Difficulty diff);
         string NoRecords { get; }
         string RankHeader { get; }
         string PlayerHeader { get; }

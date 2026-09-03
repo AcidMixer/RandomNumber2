@@ -19,9 +19,9 @@ namespace RandomNumberC_
             {
                 var loc = settingsMenu.Localizer;
                 Console.Clear();
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(loc.GameTitle);
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.WriteLine(loc.NewGame);
                 Console.WriteLine(loc.SettingsMenuItem);
 
@@ -35,7 +35,7 @@ namespace RandomNumberC_
                 {
                     Console.WriteLine(loc.Exit);
                 }
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.Write(loc.SelectOption);
 
                 string choice = Console.ReadLine();

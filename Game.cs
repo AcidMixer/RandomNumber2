@@ -19,7 +19,7 @@ namespace RandomNumberC_
         {
             Console.Clear();
             var loc = _settings.Localizer;
-            Console.WriteLine("*************************************************");
+            Console.WriteLine("***************************************************************");
             Console.WriteLine(loc.SelectGameMode);
             Console.WriteLine(loc.StandardMode);
             Console.WriteLine(loc.NewGamePlusMode);
@@ -28,7 +28,7 @@ namespace RandomNumberC_
             int gameModeChoice = GetValidNumber(1, 2);
 
             Console.Clear();
-            Console.WriteLine("*************************************************");
+            Console.WriteLine("***************************************************************");
             Console.WriteLine(loc.SelectDifficulty);
             Console.WriteLine(loc.Easy);
             Console.WriteLine(loc.Medium);
@@ -38,20 +38,20 @@ namespace RandomNumberC_
             int diffChoice = GetValidNumber(1, 3);
 
             int maxNum = 100;
-            string diffName = "Medium";
+            Difficulty diffName = Difficulty.Medium;
             int ngPlusInterval = 7;
 
-            if (diffChoice == 1) 
-            { 
-                maxNum = 50; 
-                diffName = "Easy"; 
-                ngPlusInterval = 6; 
+            if (diffChoice == 1)
+            {
+                maxNum = 50;
+                diffName = Difficulty.Easy;
+                ngPlusInterval = 6;
             }
-            else if (diffChoice == 3) 
-            { 
-                maxNum = 250; 
-                diffName = "Hard"; 
-                ngPlusInterval = 8; 
+            else if (diffChoice == 3)
+            {
+                maxNum = 250;
+                diffName = Difficulty.Hard;
+                ngPlusInterval = 8;
             }
 
             bool isNewGamePlus = (gameModeChoice == 2);
@@ -65,7 +65,7 @@ namespace RandomNumberC_
 
             if (mode.CanUseBetting() && _settings.IsBettingEnabled)
             {
-                Console.WriteLine("*************************************************");
+                Console.WriteLine("***************************************************************");
                 Console.Write(loc.BetPrompt);
                 if (GetValidNumber(0, 1) == 1)
                 {
@@ -83,11 +83,11 @@ namespace RandomNumberC_
             timer.Start();
 
             Console.Clear();
-            Console.WriteLine("*************************************************");
+            Console.WriteLine("***************************************************************");
             Console.WriteLine($"{loc.ModeLabel}{mode.GetModeName()}");
             Console.WriteLine(loc.GameStarts);
             Console.WriteLine(loc.GuessNumberRange(maxNum));
-            Console.WriteLine("*************************************************");
+            Console.WriteLine("***************************************************************");
 
             while (guess != secret)
             {
