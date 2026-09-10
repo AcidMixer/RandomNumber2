@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Diagnostics;
-using System.Linq;
 
 namespace RandomNumberC_
 {
@@ -85,6 +84,7 @@ namespace RandomNumberC_
             Console.Clear();
             Console.WriteLine("***************************************************************");
             Console.WriteLine($"{loc.ModeLabel}{mode.GetModeName()}");
+            Console.WriteLine(mode.GetDifficultyLabel());
             Console.WriteLine(loc.GameStarts);
             Console.WriteLine(loc.GuessNumberRange(maxNum));
             Console.WriteLine("***************************************************************");
@@ -137,7 +137,7 @@ namespace RandomNumberC_
             Console.Write(loc.EnterName);
             string name = Console.ReadLine()?.Trim();
 
-            while (string.IsNullOrEmpty(name) || name.Contains(' '))
+            while (string.IsNullOrEmpty(name) || name.Contains(" "))
             {
                 Console.Write(loc.ErrorNameFormat);
                 name = Console.ReadLine()?.Trim();

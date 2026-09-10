@@ -26,5 +26,6 @@ namespace RandomNumberC_
             public virtual bool CanUseBetting() => false;
 
             public abstract string GetModeName();
+            public string GetDifficultyLabel() => Settings.Localizer.DifficultyLabel(DiffName);
         }
 }
